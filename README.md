@@ -1,6 +1,8 @@
 # 📦 DeliveryTech API
 
-API RESTful desenvolvida com Spring Boot 3 e Java 21 para gerenciar um sistema de delivery completo. Este projeto simula as funcionalidades principais de plataformas como iFood e Uber Eats, incluindo autenticação JWT, cache e monitoramento.
+[![CI](https://github.com/hernani73/deliverytech/actions/workflows/ci.yml/badge.svg)](https://github.com/hernani73/deliverytech/actions/workflows/ci.yml)
+
+API RESTful desenvolvida com Spring Boot 3 e Java 21 para gerenciar um sistema de delivery completo. Este projeto simula as funcionalidades principais de plataformas como iFood e Uber Eats, incluindo autenticação JWT, cache, monitoramento e integração contínua.
 
 ---
 
@@ -17,6 +19,7 @@ API RESTful desenvolvida com Spring Boot 3 e Java 21 para gerenciar um sistema d
 - Documentação com Swagger/OpenAPI
 - Banco de dados em memória com H2
 - Containerização com Docker e orquestração com Docker Compose
+- Integração contínua com GitHub Actions (testes a cada push)
 
 ---
 
