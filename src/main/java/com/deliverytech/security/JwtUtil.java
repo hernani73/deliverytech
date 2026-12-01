@@ -3,9 +3,14 @@ package com.deliverytech.security;
 import com.deliverytech.model.Usuario;
 import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
@@ -15,7 +20,27 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
-    private final String SECRET_KEY = "super-secret-key-para-assinatura-jwt-muito-segura-e-grande-256bits";
+    private static final Logger log = LoggerFactory.getLogger(JwtUtil.class);
+
+    // Lida da variável de ambiente JWT_SECRET (mínimo de 32 caracteres para HS256).
+    @Value("${jwt.secret:}")
+    private String secret;
+
+    private Key signKey;
+
+    @PostConstruct
+    void init() {
+        if (secret == null || secret.isBlank()) {
+            // Sem JWT_SECRET: gera uma chave aleatória a cada inicialização.
+            // Funciona para desenvolvimento e testes; os tokens deixam de valer ao reiniciar.
+            log.warn("JWT_SECRET não definido: usando uma chave aleatória temporária.");
+            signKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
+        } else if (secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET precisa ter pelo menos 32 caracteres.");
+        } else {
+            signKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        }
+    }
 
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
@@ -31,7 +56,7 @@ public class JwtUtil {
     }
 
     private Key getSignKey() {
-        return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
+        return signKey;
     }
 
     public String generateToken(UserDetails userDetails, Usuario usuario) {
