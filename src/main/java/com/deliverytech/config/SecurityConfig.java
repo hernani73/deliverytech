@@ -33,7 +33,8 @@ public class SecurityConfig {
                 "/swagger-ui/**",
                 "/api-docs/**",
                 "/h2-console/**",
-                "/actuator/**" // Liberando todos os endpoints do Actuator
+                "/actuator/health",
+                "/actuator/info"
         };
 
         return http
@@ -43,6 +44,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Libera o acesso aos endpoints públicos definidos acima
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+
+                        // Demais endpoints do Actuator (métricas) só para administradores
+                        .requestMatchers("/actuator/**").hasAuthority("ROLE_ADMIN")
 
                         // Endpoints de Cliente
                         .requestMatchers("/api/clientes", "/clientes").hasAnyAuthority("ROLE_ADMIN", "ROLE_CLIENTE")

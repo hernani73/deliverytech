@@ -1,0 +1,12 @@
+# Build do Maven
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# Ambiente
+.env
+*.log
+.DS_Store

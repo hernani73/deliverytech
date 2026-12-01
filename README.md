@@ -1,6 +1,6 @@
 # 📦 DeliveryTech API
 
-API RESTful desenvolvida com Spring Boot 3 e Java 21 para gerenciar um sistema de delivery completo. Este projeto simula as funcionalidades principais de plataformas como iFood e Uber Eats, incluindo autenticação JWT, cache, monitoramento, CI/CD e muito mais.
+API RESTful desenvolvida com Spring Boot 3 e Java 21 para gerenciar um sistema de delivery completo. Este projeto simula as funcionalidades principais de plataformas como iFood e Uber Eats, incluindo autenticação JWT, cache e monitoramento.
 
 ---
 
@@ -17,7 +17,6 @@ API RESTful desenvolvida com Spring Boot 3 e Java 21 para gerenciar um sistema d
 - Documentação com Swagger/OpenAPI
 - Banco de dados em memória com H2
 - Containerização com Docker e orquestração com Docker Compose
-- Pipeline CI/CD com GitHub Actions (sugestão)
 
 ---
 
@@ -49,22 +48,37 @@ http://localhost:8080/swagger-ui.html
 
 ### 🔧 Pré-requisitos
 
-- Java 21
+- Java 21 ou superior
 - Maven
 - Docker e Docker Compose (opcional)
+
+### 🔐 Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+| :--- | :--- | :--- |
+| `JWT_SECRET` | Em produção | Chave de assinatura dos tokens (mínimo 32 caracteres). Sem ela, a API gera uma chave aleatória a cada inicialização e os tokens deixam de valer ao reiniciar. |
+| `H2_CONSOLE_ENABLED` | Não | `true` liga o console do H2 em `/h2-console` (use só localmente). |
 
 ### 🖥️ Via Maven
 
 ```bash
-git clone https://github.com/FelipeDMartinez/Delivery.git
-cd Delivery
-./mvnw spring-boot:run
+git clone https://github.com/hernani73/deliverytech.git
+cd deliverytech
+export JWT_SECRET="troque-por-uma-chave-longa-com-32-caracteres-ou-mais"
+mvn spring-boot:run
 ```
 
 ### 🐳 Via Docker
 
 ```bash
-docker-compose up --build
+echo 'JWT_SECRET=troque-por-uma-chave-longa-com-32-caracteres-ou-mais' > .env
+docker compose up --build
+```
+
+### ✅ Testes
+
+```bash
+mvn test
 ```
 
 ---
@@ -75,6 +89,15 @@ docker-compose up --build
 - `POST /api/auth/login`
 - `GET /api/clientes`
 - `POST /api/pedidos`
+
+---
+
+## 🛡️ Segurança
+
+- Senhas com BCrypt e sessões stateless com JWT assinado por `JWT_SECRET`
+- Autorização por perfil em cada grupo de rotas (`SecurityConfig`)
+- Actuator: só `/actuator/health` e `/actuator/info` são públicos; métricas exigem perfil ADMIN
+- Console do H2 desligado por padrão
 
 ---
 
