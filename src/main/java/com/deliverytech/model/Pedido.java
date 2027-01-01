@@ -24,6 +24,9 @@ public class Pedido {
     @JoinColumn(name = "restaurante_id")
     private Restaurante restaurante;
 
+    /** Taxa cobrada neste pedido; já está somada em total. */
+    private BigDecimal taxaEntrega;
+
     private BigDecimal total;
 
     @Enumerated(EnumType.STRING)

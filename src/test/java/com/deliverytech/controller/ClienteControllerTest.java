@@ -13,7 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@WithMockUser(authorities = "ROLE_CLIENTE")
+@WithMockUser(username = "alexandre.valido@teste.com", authorities = "ROLE_CLIENTE")
 public class ClienteControllerTest {
 
     @Autowired

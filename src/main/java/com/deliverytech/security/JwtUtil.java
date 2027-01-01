@@ -63,6 +63,7 @@ public class JwtUtil {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", usuario.getId());
         claims.put("role", usuario.getRole());
+        claims.put("nome", usuario.getNome());
         claims.put("restauranteId", usuario.getRestauranteId());
         return createToken(claims, userDetails.getUsername());
     }

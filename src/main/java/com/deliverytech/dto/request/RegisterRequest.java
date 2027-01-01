@@ -1,6 +1,5 @@
 package com.deliverytech.dto.request;
 
-import com.deliverytech.model.Role;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
@@ -26,7 +25,4 @@ public class RegisterRequest {
     @Schema(example = "Nome do usuário")
     @NotBlank(message = "O nome não pode estar em branco")
     private String nome;
-
-    private Role role;
-    private Long restauranteId;
 }

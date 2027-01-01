@@ -25,6 +25,8 @@ public class UsuarioDetailsServiceImpl implements UserDetailsService {
         return new User(
             usuario.getEmail(),
             usuario.getSenha(),
+            !Boolean.FALSE.equals(usuario.getAtivo()),
+            true, true, true,
             Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + usuario.getRole()))
         );
     }
