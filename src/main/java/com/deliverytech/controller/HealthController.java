@@ -25,7 +25,7 @@ public class HealthController {
             "1.0.0",
             "Hernani Godinho de Souza",
             "JDK 21",
-            "Spring Boot 3.2.x"
+            "Spring Boot 3.5.x"
         );
     }
 

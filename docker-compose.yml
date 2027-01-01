@@ -9,4 +9,15 @@ services:
       - SPRING_PROFILES_ACTIVE=default
       # Defina JWT_SECRET (mínimo 32 caracteres) num arquivo .env ao lado deste compose
       - JWT_SECRET=${JWT_SECRET:-}
+      # Opcional: administrador criado ao iniciar
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      # Opcional: confirmação de e-mail (veja o README)
+      - MAIL_HOST=${MAIL_HOST:-}
+      - MAIL_PORT=${MAIL_PORT:-587}
+      - MAIL_USERNAME=${MAIL_USERNAME:-}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:-}
+      - MAIL_FROM=${MAIL_FROM:-}
+      - APP_URL=${APP_URL:-http://localhost:5173}
+      - FORWARD_HEADERS=${FORWARD_HEADERS:-none}
     restart: unless-stopped

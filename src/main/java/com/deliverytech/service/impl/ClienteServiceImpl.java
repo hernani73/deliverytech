@@ -4,6 +4,8 @@ import com.deliverytech.model.Cliente;
 import com.deliverytech.repository.ClienteRepository;
 import com.deliverytech.service.ClienteService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -17,6 +19,7 @@ public class ClienteServiceImpl implements ClienteService {
     private final ClienteRepository clienteRepository;
 
     @Override
+    @CacheEvict(cacheNames = "clientes", allEntries = true)
     public Cliente cadastrar(Cliente cliente) {
         return clienteRepository.save(cliente);
     }
@@ -26,13 +29,21 @@ public class ClienteServiceImpl implements ClienteService {
         return clienteRepository.findById(id);
     }
 
-    // 
     @Override
+    public Optional<Cliente> buscarPorEmail(String email) {
+        return clienteRepository.findByEmail(email);
+    }
+
+    // Só a listagem usa cache. Buscas por ID e gravações não podem usar: dividiriam a mesma
+    // chave e uma desativação poderia nem ser executada.
+    @Override
+    @Cacheable("clientes")
     public Page<Cliente> listarAtivos(Pageable pageable) {
         return clienteRepository.findByAtivoTrue(pageable);
     }
 
     @Override
+    @CacheEvict(cacheNames = "clientes", allEntries = true)
     public Cliente atualizar(Long id, Cliente atualizado) {
         return clienteRepository.findById(id)
                 .map(c -> {
@@ -42,6 +53,7 @@ public class ClienteServiceImpl implements ClienteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "clientes", allEntries = true)
     public void ativarDesativar(Long id) {
         clienteRepository.findById(id).ifPresent(c -> {
             c.setAtivo(!c.getAtivo());

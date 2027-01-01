@@ -2,6 +2,7 @@ package com.deliverytech.controller;
 
 import com.deliverytech.dto.request.ClienteRequest;
 import com.deliverytech.dto.response.ClienteResponse;
+import com.deliverytech.exception.ConflictException;
 import com.deliverytech.exception.EntityNotFoundException;
 import com.deliverytech.model.Cliente;
 import com.deliverytech.service.ClienteService;
@@ -14,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -28,9 +31,13 @@ public class ClienteController {
     private static final Logger logger = LoggerFactory.getLogger(ClienteController.class);
     private final ClienteService clienteService;
 
-    @Operation(summary = "Cadastra um novo cliente", description = "Cria um novo cliente no sistema.")
+    @Operation(summary = "Cadastra um novo cliente", description = "Cria um novo cliente. Quem tem perfil CLIENTE só pode usar o próprio e-mail.")
     @PostMapping
-    public ResponseEntity<ClienteResponse> cadastrar(@Valid @RequestBody ClienteRequest request) {
+    public ResponseEntity<ClienteResponse> cadastrar(@Valid @RequestBody ClienteRequest request, Authentication autenticacao) {
+        exigirDonoOuAdmin(request.getEmail(), autenticacao);
+        if (clienteService.buscarPorEmail(request.getEmail()).isPresent()) {
+            throw new ConflictException("Já existe um cliente com este e-mail");
+        }
         logger.info("Cadastro de cliente iniciado: {}", request.getEmail());
 
         Cliente cliente = Cliente.builder()
@@ -58,9 +65,19 @@ public class ClienteController {
         return clientesPaginados.map(c -> new ClienteResponse(c.getId(), c.getNome(), c.getEmail(), c.getAtivo()));
     }
 
+    @Operation(summary = "Busca o próprio cadastro", description = "Retorna o cliente ligado ao e-mail de quem está logado.")
+    @GetMapping("/eu")
+    public ResponseEntity<ClienteResponse> buscarProprio(Authentication autenticacao) {
+        return clienteService.buscarPorEmail(autenticacao.getName())
+                .map(c -> new ClienteResponse(c.getId(), c.getNome(), c.getEmail(), c.getAtivo()))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     @Operation(summary = "Busca um cliente por ID", description = "Retorna os detalhes de um cliente específico pelo seu ID.")
     @GetMapping("/{id}")
-    public ResponseEntity<ClienteResponse> buscar(@PathVariable Long id) {
+    public ResponseEntity<ClienteResponse> buscar(@PathVariable Long id, Authentication autenticacao) {
+        exigirAcesso(id, autenticacao);
         logger.info("Buscando cliente com ID: {}", id);
         return clienteService.buscarPorId(id)
                 .map(c -> new ClienteResponse(c.getId(), c.getNome(), c.getEmail(), c.getAtivo()))
@@ -70,7 +87,9 @@ public class ClienteController {
 
     @Operation(summary = "Atualiza um cliente", description = "Atualiza os dados de um cliente existente a partir do seu ID.")
     @PutMapping("/{id}")
-    public ResponseEntity<ClienteResponse> atualizar(@PathVariable Long id, @Valid @RequestBody ClienteRequest request) {
+    public ResponseEntity<ClienteResponse> atualizar(@PathVariable Long id, @Valid @RequestBody ClienteRequest request,
+                                                     Authentication autenticacao) {
+        exigirAcesso(id, autenticacao);
         logger.info("Atualizando cliente ID: {}", id);
 
         Cliente atualizado = Cliente.builder()
@@ -88,5 +107,19 @@ public class ClienteController {
         logger.info("Alterando status do cliente ID: {}", id);
         clienteService.ativarDesativar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private void exigirAcesso(Long id, Authentication autenticacao) {
+        // Para ID inexistente, um cliente comum recebe 403, sem descobrir quais IDs existem
+        String email = clienteService.buscarPorId(id).map(Cliente::getEmail).orElse(null);
+        exigirDonoOuAdmin(email, autenticacao);
+    }
+
+    private void exigirDonoOuAdmin(String email, Authentication autenticacao) {
+        boolean admin = autenticacao.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        if (!admin && !autenticacao.getName().equals(email)) {
+            throw new AccessDeniedException("Você só pode acessar o seu próprio cadastro.");
+        }
     }
 }
